@@ -1,0 +1,163 @@
+package edu.ucalgary.oop;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Frame;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultCellEditor;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+
+/**
+ * Modal dialog in which the volunteer scheduler changes the start hours of
+ * treatments after speaking with the staff vet. Start hours are chosen from
+ * a drop-down list of the 24 hours, so only valid values can be entered, and
+ * the changes are confirmed before they are returned.
+ *
+ * @author Claude (Opus 5.5) - one-shot solution
+ * @version 1.0
+ * @since 1.0
+ */
+public class TreatmentEditorDialog extends JDialog {
+    private static final long serialVersionUID = 1L;
+
+    private static final Color CONFLICT_COLOUR = new Color(255, 222, 222);
+    private static final Color CHANGED_COLOUR = new Color(222, 245, 222);
+    private static final String INSTRUCTIONS = "<html><b>Change treatment start hours</b><br>"
+            + "Only change a start hour on the advice of the staff vet. Click a value in the "
+            + "<i>Start hour</i> column and choose the new hour from the list.<br>"
+            + "Rows in <span style='background-color:#ffdede'>red</span> are involved in the scheduling problem; "
+            + "rows in <span style='background-color:#def5de'>green</span> have been changed but not yet saved.</html>";
+
+    private final TreatmentTableModel model;
+    private final JTable table;
+    private boolean saved;
+
+    /**
+     * @param owner          the main window
+     * @param treatments     the treatments to edit; must not be null
+     * @param highlightedIds IDs of treatments to highlight; must not be null
+     * @throws IllegalArgumentException if a list or set is null
+     */
+    public TreatmentEditorDialog(Frame owner, List<Treatment> treatments, Set<Integer> highlightedIds) {
+        super(owner, "Edit Treatment Start Hours", true);
+        this.model = new TreatmentTableModel(treatments, highlightedIds);
+        this.table = createTable();
+        setContentPane(createContent());
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        pack();
+        setLocationRelativeTo(owner);
+    }
+
+    /**
+     * Shows the dialog and waits for the user to finish.
+     *
+     * @return the confirmed changes (new start hour keyed by treatment ID), or an empty map if cancelled
+     */
+    public Map<Integer, Integer> showAndGetChanges() {
+        setVisible(true);
+        return saved ? model.getChangedStartHours() : Collections.emptyMap();
+    }
+
+    /**
+     * Builds the table, with a drop-down editor for start hours and row colouring.
+     */
+    private JTable createTable() {
+        JTable created = new JTable(model);
+        created.setRowHeight(24);
+        created.getColumnModel().getColumn(TreatmentTableModel.START_HOUR_COLUMN)
+                .setCellEditor(new DefaultCellEditor(new JComboBox<>(Hours.allLabels())));
+        created.setDefaultRenderer(Object.class, new HighlightingRenderer());
+        created.setDefaultRenderer(Integer.class, new HighlightingRenderer());
+        created.getTableHeader().setReorderingAllowed(false);
+        return created;
+    }
+
+    /**
+     * Lays out the instructions, table and buttons.
+     */
+    private JPanel createContent() {
+        JPanel content = new JPanel(new BorderLayout(8, 8));
+        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        content.add(new JLabel(INSTRUCTIONS), BorderLayout.NORTH);
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setPreferredSize(new java.awt.Dimension(820, 420));
+        content.add(scroll, BorderLayout.CENTER);
+        content.add(createButtons(), BorderLayout.SOUTH);
+        return content;
+    }
+
+    /**
+     * Creates the Save and Cancel buttons.
+     */
+    private JPanel createButtons() {
+        JButton save = new JButton("Save changes and regenerate schedule");
+        save.addActionListener(event -> confirmAndClose());
+        JButton cancel = new JButton("Cancel");
+        cancel.addActionListener(event -> dispose());
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        buttons.add(cancel);
+        buttons.add(save);
+        return buttons;
+    }
+
+    /**
+     * Shows the pending changes and closes the dialog if the user confirms them.
+     */
+    private void confirmAndClose() {
+        if (table.isEditing()) {
+            table.getCellEditor().stopCellEditing();
+        }
+        List<String> changes = model.describeChanges();
+        if (changes.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No start hours have been changed.",
+                    "Nothing to save", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String summary = "The following start hours will be saved to the database:\n\n  "
+                + String.join("\n  ", changes) + "\n\nSave these changes?";
+        int choice = JOptionPane.showConfirmDialog(this, summary, "Confirm changes",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (choice == JOptionPane.YES_OPTION) {
+            saved = true;
+            dispose();
+        }
+    }
+
+    /**
+     * Colours rows that are part of a conflict or have unsaved changes.
+     */
+    private final class HighlightingRenderer extends DefaultTableCellRenderer {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public Component getTableCellRendererComponent(JTable source, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            Component cell = super.getTableCellRendererComponent(source, value, isSelected, hasFocus, row, column);
+            if (!isSelected) {
+                cell.setBackground(chooseRowColour(row));
+            }
+            return cell;
+        }
+
+        private Color chooseRowColour(int row) {
+            if (model.isChanged(row)) {
+                return CHANGED_COLOUR;
+            }
+            return model.isHighlighted(row) ? CONFLICT_COLOUR : Color.WHITE;
+        }
+    }
+}

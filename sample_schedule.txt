@@ -1,0 +1,60 @@
+Example Wildlife Rescue - Daily Volunteer Schedule
+Schedule for Friday, April 7, 2023
+
+Time    | Task                                                                   | Qty | Time spent | Time available
+--------+------------------------------------------------------------------------+-----+------------+---------------
+12 AM   | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+        | Feed fox (Slinky)                                                      |   1 |         10 |             20
+        | Clean cage (Spike)                                                     |   - |         10 |             10
+        | Clean cage (Javelin)                                                   |   - |         10 |              0
+1 AM    | Clean cage (Gatekeeper)                                                |   - |         10 |             50
+        | Clean cage (Sunshine)                                                  |   - |         10 |             40
+        | Clean cage (Shadow)                                                    |   - |         10 |             30
+        | Clean cage (Loner)                                                     |   - |          5 |             25
+        | Clean cage (Biter)                                                     |   - |          5 |             20
+        | Clean cage (Bitter)                                                    |   - |          5 |             15
+        | Clean cage (Pencil)                                                    |   - |          5 |             10
+        | Clean cage (Eraser)                                                    |   - |          5 |              5
+        | Clean cage (Annie, Oliver and Mowgli)                                  |   - |          5 |              0
+2 AM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+        | Clean cage (Slinky)                                                    |   - |          5 |             25
+        | Clean cage (Boots)                                                     |   - |          5 |             20
+        | Clean cage (Spin)                                                      |   - |          5 |             15
+        | Clean cage (Spot)                                                      |   - |          5 |             10
+3 AM    | (no tasks scheduled)                                                   |     |            |             60
+4 AM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+5 AM    | (no tasks scheduled)                                                   |     |            |             60
+6 AM    | Flush neck wound (Spike)                                               |   - |         25 |             35
+        | Administer antibiotics (Spike)                                         |   - |          5 |             30
+        | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |              0
+7 AM    | (no tasks scheduled)                                                   |     |            |             60
+8 AM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+9 AM    | (no tasks scheduled)                                                   |     |            |             60
+10 AM   | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+11 AM   | (no tasks scheduled)                                                   |     |            |             60
+12 PM   | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+1 PM    | Eyedrops (Biter)                                                       |   - |         25 |             35
+        | Flush neck wound (Eraser)                                              |   - |         25 |             10
+        | Inspect broken leg (Biter)                                             |   - |          5 |              5
+        | Give vitamin injection (Bitter)                                        |   - |          5 |              0
+2 PM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+        | Mange treatment (Spin)                                                 |   - |         15 |             15
+        | Mange treatment (Spot)                                                 |   - |         15 |              0
+3 PM    | Give vitamin injection (Pencil)                                        |   - |          5 |             55
+4 PM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+5 PM    | (no tasks scheduled)                                                   |     |            |             60
+6 PM    | Administer antibiotics (Spike)                                         |   - |          5 |             55
+        | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             25
+7 PM    | Rebandage leg wound (Slinky)                                           |   - |         20 |             40
+        | Feed porcupines (Spike, Javelin, Gatekeeper, Sunshine, Shadow)         |   5 |         25 |             15
+8 PM    | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+9 PM    | Feed coyotes (Loner, Biter, Bitter, Pencil, Eraser, Boots, Spin, Spot) |   8 |         50 |             10
+10 PM   | Eyedrops (Loner)                                                       |   - |         25 |             35
+        | Eyedrops (Javelin)                                                     |   - |         25 |             10
+        | Give fluid injection (Boots)                                           |   - |         10 |              0
+11 PM   | Kit feeding (Annie, Oliver and Mowgli)                                 |   - |         30 |             30
+        | Apply burn ointment (Shadow)                                           |   - |         10 |             20
+        | Mange treatment (Sunshine)                                             |   - |         15 |              5
+        | Give vitamin injection (Gatekeeper)                                    |   - |          5 |              0
+--------+------------------------------------------------------------------------+-----+------------+---------------
+No backup volunteer is required.
