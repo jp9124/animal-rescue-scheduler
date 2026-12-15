@@ -27,7 +27,7 @@ import javax.swing.table.DefaultTableCellRenderer;
  * a drop-down list of the 24 hours, so only valid values can be entered, and
  * the changes are confirmed before they are returned.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

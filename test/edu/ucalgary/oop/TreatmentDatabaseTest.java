@@ -17,7 +17,7 @@ import org.junit.Test;
  * rows into objects (using a fake ResultSet). As the handout allows,
  * connection failures are not unit tested.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class TreatmentDatabaseTest {

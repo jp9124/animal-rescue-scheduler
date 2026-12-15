@@ -19,7 +19,7 @@ import org.junit.rules.TemporaryFolder;
  * alignment and backup marking) and {@link ScheduleWriter} (file names,
  * writing and failure).
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class ScheduleOutputTest {

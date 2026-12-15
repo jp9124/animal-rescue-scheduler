@@ -9,7 +9,7 @@ import org.junit.Test;
  * requirements given in the design specifications and the conversion of
  * database values.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class AnimalSpeciesTest {

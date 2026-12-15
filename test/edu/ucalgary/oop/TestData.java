@@ -13,7 +13,7 @@ import java.util.Map;
  * objects, the sample EWR data set from the project handout (matching
  * treatments.sql), and a fake JDBC ResultSet.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

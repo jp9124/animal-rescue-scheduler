@@ -11,7 +11,7 @@ import java.util.List;
  * hour. If that is impossible, the feeding is split into several sessions in
  * different hours of the window, each with its own preparation time.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

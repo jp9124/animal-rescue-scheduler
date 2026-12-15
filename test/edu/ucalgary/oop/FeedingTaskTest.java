@@ -14,7 +14,7 @@ import org.junit.Test;
  * animals fit in a given time, grouping, and splitting a feeding across
  * hours, using the coyote and porcupine numbers from the handout.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class FeedingTaskTest {

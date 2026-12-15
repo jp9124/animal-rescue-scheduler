@@ -7,7 +7,7 @@ import java.util.List;
  * A full day's volunteer schedule, made of 24 one-hour slots (12 AM to
  * 11 PM). The schedule owns its slots (composition).
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

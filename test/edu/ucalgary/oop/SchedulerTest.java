@@ -17,7 +17,7 @@ import org.junit.Test;
  * backup volunteer only when unavoidable, impossible schedules and their
  * error messages, windows crossing midnight, and the full sample data set.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class SchedulerTest {

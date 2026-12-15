@@ -5,7 +5,7 @@ package edu.ucalgary.oop;
  * A care task normally produces one entry, but a feeding that is split
  * across several hours produces one entry per session.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

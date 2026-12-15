@@ -15,7 +15,7 @@ import org.junit.Test;
  * {@link ScheduleEntry} and {@link Placement}, including capacity
  * boundaries with and without the backup volunteer.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class ScheduleTest {

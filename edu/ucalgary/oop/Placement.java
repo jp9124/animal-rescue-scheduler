@@ -5,7 +5,7 @@ package edu.ucalgary.oop;
  * produced by {@link CareTask#planPlacement(Schedule)} without changing the
  * schedule, and applied with {@link Schedule#addPlacements(java.util.List)}.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

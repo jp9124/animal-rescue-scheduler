@@ -12,7 +12,7 @@ import org.junit.Test;
  * Tests for the database records {@link Animal}, {@link Task} and
  * {@link Treatment}: construction, validation and boundary values.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class AnimalTaskTreatmentTest {

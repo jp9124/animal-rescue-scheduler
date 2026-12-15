@@ -7,7 +7,7 @@ import java.util.Locale;
  * the fixed care requirements of each species: when it is fed, how long
  * feeding and preparation take, and how long its cage takes to clean.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

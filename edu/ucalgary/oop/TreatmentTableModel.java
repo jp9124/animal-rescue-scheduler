@@ -13,7 +13,7 @@ import javax.swing.table.AbstractTableModel;
  * only the start hour be changed. Changes are kept in memory until the user
  * saves them, so nothing reaches the database by accident.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

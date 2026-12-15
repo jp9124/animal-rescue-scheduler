@@ -8,7 +8,7 @@ import java.util.List;
  * minutes of capacity; if the backup volunteer is called in, the rest of the
  * hour is filled assuming two people (120 minutes).
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

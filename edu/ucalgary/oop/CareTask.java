@@ -15,7 +15,7 @@ import java.util.Optional;
  * "place the whole task in the first hour with room" planning strategy,
  * which {@link FeedingTask} overrides so it can split a feeding across hours.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

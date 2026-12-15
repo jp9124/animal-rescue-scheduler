@@ -18,7 +18,7 @@ import org.junit.Test;
  * helpers in {@link SchedulerGUI}, and command line handling in
  * {@link EWRScheduler}.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class UserInterfaceTest {

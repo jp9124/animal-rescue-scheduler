@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * granularity, so hours are represented as plain integers and this class
  * centralises their validation, wrap-around arithmetic, display and parsing.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

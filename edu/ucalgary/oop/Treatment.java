@@ -5,7 +5,7 @@ package edu.ucalgary.oop;
  * recorded in the TREATMENTS database table. Treatment is the association
  * class between {@link Animal} and {@link Task}. Instances are immutable.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

@@ -29,7 +29,7 @@ import javax.swing.UnsupportedLookAndFeelException;
  * treatments conflict; after speaking with the vet, use "Edit Treatment Start
  * Hours" to change them and a new schedule is generated.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

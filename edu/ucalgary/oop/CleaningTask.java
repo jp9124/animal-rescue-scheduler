@@ -4,7 +4,7 @@ package edu.ucalgary.oop;
  * Cleaning one animal's cage. Cages are cleaned once a day at any hour, so
  * the window covers the whole day and the time depends only on the species.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  * @since 1.0
  */

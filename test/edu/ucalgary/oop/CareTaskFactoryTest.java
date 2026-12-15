@@ -16,7 +16,7 @@ import org.junit.Test;
  * feeding per species (excluding orphans fed by the vet), and one cage
  * cleaning per animal, checked against the inferred tasks in the handout.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class CareTaskFactoryTest {

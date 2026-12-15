@@ -17,7 +17,7 @@ import org.junit.Test;
  * windows that cross midnight), planning without side effects, and the
  * scheduling order.
  *
- * @author Claude (Opus 5.5) - one-shot solution
+ * @author Jung Park, assisted with Claude Opus 5.5
  * @version 1.0
  */
 public class CareTaskTest {
