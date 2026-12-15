@@ -12,7 +12,8 @@ in the database on the vet's advice, and the schedule is regenerated.
 ## Project layout
 
 ```
-edu/ucalgary/oop/   all source files (package edu.ucalgary.oop), including the *Test.java unit tests
+edu/ucalgary/oop/   all source files (package edu.ucalgary.oop)
+test/edu/ucalgary/oop/  unit tests and test helpers (package edu.ucalgary.oop)
 lib/                junit-4.13.2.jar, hamcrest-core-1.3.jar, mysql-connector-j-8.4.0.jar
 treatments.sql      the EWR database (reconstructed from the handout's task list)
 sample_schedule.txt the schedule produced from treatments.sql
@@ -57,8 +58,8 @@ docs/uml.svg, uml.png  the rendered UML diagram
 ## Running the tests
 
 ```
-javac -cp ".:lib/*" edu/ucalgary/oop/*.java
-java -cp ".:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore edu.ucalgary.oop.AllTests
+javac -cp ".:lib/*" -d build edu/ucalgary/oop/*.java test/edu/ucalgary/oop/*.java
+java -cp "build:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore edu.ucalgary.oop.AllTests
 ```
 
 The suite has 189 tests across 11 test classes. They don't need a database: database row mapping is

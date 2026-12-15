@@ -1,0 +1,6 @@
+# Compiled output
+build/
+*.class
+
+# Schedules saved by the program
+schedule_*.txt

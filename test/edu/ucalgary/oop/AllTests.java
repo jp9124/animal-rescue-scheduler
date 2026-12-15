@@ -5,7 +5,7 @@ import org.junit.runners.Suite;
 
 /**
  * Runs every unit test in the project:
- * {@code java -cp ".:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore edu.ucalgary.oop.AllTests}
+ * {@code java -cp "build:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore edu.ucalgary.oop.AllTests}
  *
  * @author Claude (Opus 5.5) - one-shot solution
  * @version 1.0
