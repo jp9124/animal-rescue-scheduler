@@ -1,8 +1,13 @@
 package edu.ucalgary.oop;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.CardLayout;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
@@ -10,19 +15,22 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 
 /**
@@ -42,18 +50,31 @@ public class SchedulerGUI extends JFrame {
     /** Title of the main window. */
     public static final String WINDOW_TITLE = "Example Wildlife Rescue - Volunteer Scheduler";
 
-    private static final String INSTRUCTIONS = "<html><h2>Daily Volunteer Schedule</h2>"
-            + "1. Click <b>Generate Tomorrow's Schedule</b>. The schedule is built from the vet's treatments "
-            + "in the database, plus feeding and cage cleaning, and saved to a text file.<br>"
-            + "2. If the backup volunteer is needed, you will be asked to confirm that you have called them "
-            + "for each hour.<br>"
-            + "3. If no schedule is possible, speak with the staff vet, then use <b>Edit Treatment Start "
-            + "Hours</b> to enter the new start hours. A new schedule is generated automatically.</html>";
+    private static final String INSTRUCTIONS = "<html><div style='width:430px'>"
+            + "<p><b>1. Generate.</b> Click <b>Generate Tomorrow's Schedule</b>. The schedule is built from the "
+            + "vet's treatments in the database, plus feeding and cage cleaning, and saved to a text file.</p><br>"
+            + "<p><b>2. Call the backup volunteer if needed.</b> You will be asked to confirm that you have "
+            + "called them for each hour.</p><br>"
+            + "<p><b>3. Resolve conflicts.</b> If no schedule is possible, speak with the staff vet, then use "
+            + "<b>Edit Treatment Start Hours</b> to enter the new start hours. A new schedule is generated "
+            + "automatically.</p></div></html>";
+    private static final String WELCOME_CARD = "welcome";
+    private static final String RESULTS_CARD = "results";
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.CANADA);
     private static final String EMPTY_SCHEDULE_TEXT = "No schedule has been generated yet.";
+    private static final int TIMELINE_TAB = 0;
+    private static final int DETAILS_TAB = 1;
 
     private final transient TreatmentDatabase database;
     private final JTextArea scheduleArea = new JTextArea(EMPTY_SCHEDULE_TEXT, 30, 110);
-    private final JLabel statusLabel = new JLabel("Ready.");
+    private final ScheduleTimeline timeline = new ScheduleTimeline();
+    private final JTabbedPane scheduleViews = new JTabbedPane();
+    private final DaySummaryPanel summary = new DaySummaryPanel();
+    private final JPanel views = new JPanel(new CardLayout());
+    private final JLabel dateLabel = Theme.createLabel("Planning for "
+            + LocalDate.now().plusDays(1).format(DATE_FORMAT), Font.PLAIN, 1f, Theme.SECONDARY_INK);
+    private final JLabel statusLabel = Theme.createLabel("Ready.", Font.PLAIN, 0f, Theme.SECONDARY_INK);
     private boolean scheduleSaved;
 
     /**
@@ -75,41 +96,122 @@ public class SchedulerGUI extends JFrame {
             }
         });
         pack();
+        Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(Math.min(getWidth(), screen.width), Math.min(getHeight(), screen.height));
         setLocationRelativeTo(null);
     }
 
     /**
-     * Lays out the instructions, schedule view and controls.
+     * Lays out the header, the welcome or results view, and the footer.
      */
     private JPanel createContent() {
-        JPanel content = new JPanel(new BorderLayout(10, 10));
-        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        content.add(new JLabel(INSTRUCTIONS), BorderLayout.NORTH);
-        scheduleArea.setEditable(false);
-        scheduleArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        content.add(new JScrollPane(scheduleArea), BorderLayout.CENTER);
-        content.add(createControls(), BorderLayout.SOUTH);
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setBackground(Theme.PAGE);
+        content.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
+        content.add(createHeader(), BorderLayout.NORTH);
+        views.setOpaque(false);
+        views.add(createWelcome(), WELCOME_CARD);
+        views.add(createResults(), RESULTS_CARD);
+        content.add(views, BorderLayout.CENTER);
+        content.add(createFooter(), BorderLayout.SOUTH);
         return content;
     }
 
     /**
-     * Creates the buttons and the status line.
+     * Creates the title, the date being planned and the main buttons.
      */
-    private JPanel createControls() {
-        JButton generate = new JButton("Generate Tomorrow's Schedule");
-        generate.addActionListener(event -> generateSchedule());
-        JButton edit = new JButton("Edit Treatment Start Hours");
-        edit.addActionListener(event -> editTreatments(Collections.emptySet()));
-        JButton exit = new JButton("Exit");
-        exit.addActionListener(event -> requestExit());
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        buttons.add(generate);
-        buttons.add(edit);
-        buttons.add(exit);
-        JPanel controls = new JPanel(new BorderLayout(4, 8));
-        controls.add(buttons, BorderLayout.NORTH);
-        controls.add(statusLabel, BorderLayout.SOUTH);
-        return controls;
+    private JPanel createHeader() {
+        JPanel titles = new JPanel(new GridLayout(0, 1));
+        titles.setOpaque(false);
+        titles.add(Theme.createLabel("Daily Volunteer Schedule", Font.BOLD, 9f, Theme.INK));
+        titles.add(dateLabel);
+        JComponent buttons = Theme.createButtonRow(
+                Theme.createButton("Edit Treatment Start Hours", false,
+                        () -> editTreatments(Collections.emptySet())),
+                Theme.createButton("Generate Tomorrow's Schedule", true, this::generateSchedule));
+        JPanel header = new JPanel(new BorderLayout(20, 0));
+        header.setOpaque(false);
+        header.add(titles, BorderLayout.WEST);
+        header.add(buttons, BorderLayout.EAST);
+        return header;
+    }
+
+    /**
+     * Creates the instructions shown until the first schedule is generated.
+     */
+    private static JPanel createWelcome() {
+        JPanel steps = new JPanel(new BorderLayout(0, 16));
+        steps.setOpaque(false);
+        steps.add(Theme.createLabel("How it works", Font.BOLD, 5f, Theme.INK), BorderLayout.NORTH);
+        steps.add(new JLabel(INSTRUCTIONS), BorderLayout.CENTER);
+        JPanel welcome = new JPanel(new GridBagLayout());
+        welcome.setBackground(Theme.SURFACE);
+        welcome.setBorder(Theme.cardBorder(20, 20));
+        welcome.add(steps);
+        return welcome;
+    }
+
+    /**
+     * Creates the summary tiles and the two views of the schedule.
+     */
+    private JPanel createResults() {
+        scheduleArea.setEditable(false);
+        scheduleArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        scheduleArea.setBackground(Theme.SURFACE);
+        scheduleArea.setMargin(new Insets(10, 12, 10, 12));
+        JScrollPane timelineScroller = new JScrollPane(timeline);
+        timelineScroller.getVerticalScrollBar().setUnitIncrement(24);
+        timelineScroller.setBorder(BorderFactory.createEmptyBorder());
+        JScrollPane detailsScroller = new JScrollPane(scheduleArea);
+        detailsScroller.setBorder(BorderFactory.createEmptyBorder());
+        scheduleViews.setBackground(Theme.SURFACE);
+        scheduleViews.addTab("Timeline", timelineScroller);
+        scheduleViews.addTab("Details", detailsScroller);
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(Theme.SURFACE);
+        card.setBorder(Theme.cardBorder(2, 6));
+        card.add(scheduleViews, BorderLayout.CENTER);
+        JPanel results = new JPanel(new BorderLayout(0, 12));
+        results.setOpaque(false);
+        results.add(summary, BorderLayout.NORTH);
+        results.add(card, BorderLayout.CENTER);
+        return results;
+    }
+
+    /**
+     * Creates the status line and the less important buttons.
+     */
+    private JPanel createFooter() {
+        JComponent buttons = Theme.createButtonRow(
+                Theme.createButton("Help", false, () -> JOptionPane.showMessageDialog(this,
+                        new JLabel(INSTRUCTIONS), "How it works", JOptionPane.PLAIN_MESSAGE)),
+                Theme.createButton("Exit", false, this::requestExit));
+        JPanel footer = new JPanel(new BorderLayout(12, 0));
+        footer.setOpaque(false);
+        footer.add(statusLabel, BorderLayout.CENTER);
+        footer.add(buttons, BorderLayout.EAST);
+        return footer;
+    }
+
+    /**
+     * Shows a new schedule in place of the welcome text or an earlier result.
+     */
+    private void showSchedule(Schedule schedule, String text, LocalDate date) {
+        dateLabel.setText(date.format(DATE_FORMAT));
+        summary.showSchedule(schedule);
+        summary.setVisible(true);
+        timeline.setSchedule(schedule);
+        showResults(text, TIMELINE_TAB);
+    }
+
+    /**
+     * Switches to the results, with the given text in the details tab.
+     */
+    private void showResults(String details, int tab) {
+        scheduleArea.setText(details);
+        scheduleArea.setCaretPosition(0);
+        scheduleViews.setSelectedIndex(tab);
+        ((CardLayout) views.getLayout()).show(views, RESULTS_CARD);
     }
 
     /**
@@ -122,8 +224,7 @@ public class SchedulerGUI extends JFrame {
         try {
             Schedule schedule = buildScheduleFromDatabase();
             String text = new ScheduleFormatter().format(schedule, date);
-            scheduleArea.setText(text);
-            scheduleArea.setCaretPosition(0);
+            showSchedule(schedule, text, date);
             saveSchedule(text, Path.of(ScheduleWriter.defaultFileName(date)));
             confirmBackupVolunteers(schedule.getHoursRequiringBackup());
         } catch (SQLException e) {
@@ -224,8 +325,9 @@ public class SchedulerGUI extends JFrame {
      * Shows why no schedule was possible and offers to edit the treatments involved.
      */
     private void reportImpossibleSchedule(ScheduleImpossibleException e) {
-        scheduleArea.setText("No schedule could be created.\n\n" + e.getMessage());
-        scheduleArea.setCaretPosition(0);
+        summary.setVisible(false);
+        timeline.setSchedule(null);
+        showResults("No schedule could be created.\n\n" + e.getMessage(), DETAILS_TAB);
         setStatus("No schedule was created. Speak with the staff vet, then edit the treatment start hours.");
         Object[] options = {"Edit treatment start hours", "Close"};
         int choice = JOptionPane.showOptionDialog(this, e.getMessage(), "Schedule could not be completed",

@@ -21,6 +21,7 @@ import org.junit.runners.Suite;
     SchedulerTest.class,
     CareTaskFactoryTest.class,
     ScheduleOutputTest.class,
+    ScheduleTimelineTest.class,
     TreatmentDatabaseTest.class,
     UserInterfaceTest.class
 })

@@ -14,10 +14,12 @@ in the database on the vet's advice, and the schedule is regenerated.
 ```
 edu/ucalgary/oop/   all source files (package edu.ucalgary.oop)
 test/edu/ucalgary/oop/  unit tests and test helpers (package edu.ucalgary.oop)
-lib/                junit-4.13.2.jar, hamcrest-core-1.3.jar, mysql-connector-j-8.4.0.jar
+lib/                junit-4.13.2.jar, hamcrest-core-1.3.jar, mysql-connector-j-8.4.0.jar,
+                    flatlaf-3.8.jar (modern window theme, Apache 2.0 licence)
 treatments.sql      the EWR database (reconstructed from the handout's task list)
 sample_schedule.txt the schedule produced from treatments.sql
 docs/UML.md         UML class diagram (Mermaid source) and design notes
+docs/timeline.png   the main window showing the sample schedule
 docs/uml.svg, uml.png  the rendered UML diagram
 ```
 
@@ -33,11 +35,11 @@ docs/uml.svg, uml.png  the rendered UML diagram
    ```
 3. **Run**:
    ```
-   java -cp ".:lib/mysql-connector-j-8.4.0.jar" edu.ucalgary.oop.EWRScheduler
+   java -cp ".:lib/*" edu.ucalgary.oop.EWRScheduler
    ```
    To use a different database, pass the JDBC URL, user and password:
    ```
-   java -cp ".:lib/mysql-connector-j-8.4.0.jar" edu.ucalgary.oop.EWRScheduler jdbc:mysql://localhost/EWR oop password
+   java -cp ".:lib/*" edu.ucalgary.oop.EWRScheduler jdbc:mysql://localhost/EWR oop password
    ```
    On Windows, use `;` instead of `:` in class paths.
 
@@ -46,6 +48,13 @@ docs/uml.svg, uml.png  the rendered UML diagram
 1. Click **Generate Tomorrow's Schedule**. The schedule appears in the window and is saved as
    `schedule_YYYY-MM-DD.txt` in the folder you started the program from. If that file can't be written,
    you'll be asked to choose another location.
+   The tiles at the top total the day's work, free time, and full, empty and backup hours.
+   The **Timeline** tab shows the day at a glance: one row per hour, with blocks sized by minutes and
+   coloured by kind of work (vet treatment, feeding or cage cleaning). Grey is free time, and the note
+   beside each row says how much is left or that the backup volunteer is needed. Point at a block for its
+   details. The **Details** tab has the full text table.
+
+   ![Timeline of the sample schedule](docs/timeline.png)
 2. If the backup volunteer is needed, a dialog appears for each hour. Call the backup volunteer and click
    **I have called the backup volunteer**. The program keeps asking until you confirm.
 3. If no schedule is possible, you'll see which hour is over-full and which vet treatments could be
@@ -62,7 +71,7 @@ javac -cp ".:lib/*" -d build edu/ucalgary/oop/*.java test/edu/ucalgary/oop/*.jav
 java -cp "build:lib/junit-4.13.2.jar:lib/hamcrest-core-1.3.jar" org.junit.runner.JUnitCore edu.ucalgary.oop.AllTests
 ```
 
-The suite has 189 tests across 11 test classes. They don't need a database: database row mapping is
+The suite has 200 tests across 12 test classes. They don't need a database: database row mapping is
 tested with a fake `ResultSet`, and failing connections aren't unit tested, as the handout allows.
 
 ## How the schedule is built (for programmers)

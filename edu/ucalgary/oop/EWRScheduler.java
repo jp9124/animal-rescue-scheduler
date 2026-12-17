@@ -2,8 +2,6 @@ package edu.ucalgary.oop;
 
 import java.awt.GraphicsEnvironment;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 
 /**
  * Entry point of the Example Wildlife Rescue volunteer scheduler.
@@ -13,7 +11,7 @@ import javax.swing.UnsupportedLookAndFeelException;
  * <li>Load the database into MySQL: {@code mysql -u oop -p < treatments.sql}</li>
  * <li>Compile from the project folder:
  *     {@code javac -cp ".:lib/*" edu/ucalgary/oop/*.java}</li>
- * <li>Run: {@code java -cp ".:lib/mysql-connector-j-8.4.0.jar" edu.ucalgary.oop.EWRScheduler}</li>
+ * <li>Run: {@code java -cp ".:lib/*" edu.ucalgary.oop.EWRScheduler}</li>
  * </ol>
  * On Windows use {@code ;} instead of {@code :} in the class path.
  * <p>
@@ -51,7 +49,7 @@ public final class EWRScheduler {
         }
         TreatmentDatabase database = createDatabase(args);
         SwingUtilities.invokeLater(() -> {
-            useSystemLookAndFeel();
+            Theme.install();
             new SchedulerGUI(database).setVisible(true);
         });
     }
@@ -68,17 +66,5 @@ public final class EWRScheduler {
             return new TreatmentDatabase();
         }
         return new TreatmentDatabase(args[0], args[1], args[2]);
-    }
-
-    /**
-     * Uses the operating system's look and feel when available.
-     */
-    private static void useSystemLookAndFeel() {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-                 | UnsupportedLookAndFeelException e) {
-            // The default look and feel is perfectly usable; nothing to do.
-        }
     }
 }

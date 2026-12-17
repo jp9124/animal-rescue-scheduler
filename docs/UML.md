@@ -173,6 +173,9 @@ classDiagram
         +requiresBackup() boolean
         +getAllEntries() List~ScheduleEntry~
         +getTotalScheduledMinutes() int
+        +getTotalAvailableMinutes() int
+        +countFullHours() int
+        +countEmptyHours() int
     }
 
     class HourSlot {
@@ -320,6 +323,47 @@ classDiagram
         -formatSeparator(taskWidth : int)$ String
     }
 
+    class Theme {
+        <<utility>>
+        +PAGE : Color$
+        +SURFACE : Color$
+        +INK : Color$
+        +SECONDARY_INK : Color$
+        +LINE : Color$
+        -Theme()
+        +install()$ void
+        -applyLookAndFeel(className : String)$ boolean
+        +createButton(text : String, primary : boolean, action : Runnable)$ JButton
+        +createButtonRow(buttons : JButton...)$ JComponent
+        +createLabel(text : String, style : int, sizeChange : float, colour : Color)$ JLabel
+        +cardBorder(vertical : int, horizontal : int)$ Border
+    }
+
+    class DaySummaryPanel {
+        -work : JLabel
+        -free : JLabel
+        -full : JLabel
+        -empty : JLabel
+        -backup : JLabel
+        +DaySummaryPanel()
+        +showSchedule(schedule : Schedule) void throws IllegalArgumentException
+        -createValueLabel()$ JLabel
+        -addTile(name : String, value : JLabel) void
+    }
+
+    class ScheduleTimeline {
+        +NO_SCHEDULE_TEXT : String$
+        -schedule : Schedule
+        +ScheduleTimeline()
+        +setSchedule(schedule : Schedule) void
+        +describeDay(schedule : Schedule)$ String throws IllegalArgumentException
+        +formatDuration(minutes : int)$ String throws IllegalArgumentException
+        +describeSlot(slot : HourSlot)$ String
+        ~blockBounds(hour : int, index : int) Rectangle throws IllegalStateException
+        +getToolTipText(event : MouseEvent) String
+        #paintComponent(graphics : Graphics) void
+    }
+
     class ScheduleWriter {
         <<utility>>
         +FILE_PREFIX : String$ = "schedule_"
@@ -333,6 +377,9 @@ classDiagram
     class JFrame {
         <<javax.swing>>
     }
+    class JPanel {
+        <<javax.swing>>
+    }
     class JDialog {
         <<javax.swing>>
     }
@@ -344,7 +391,6 @@ classDiagram
         -EWRScheduler()
         +main(args : String[])$ void
         +createDatabase(args : String[])$ TreatmentDatabase
-        -useSystemLookAndFeel()$ void
     }
 
     class SchedulerGUI {
@@ -353,11 +399,21 @@ classDiagram
         -EMPTY_SCHEDULE_TEXT : String$
         -database : TreatmentDatabase
         -scheduleArea : JTextArea
+        -timeline : ScheduleTimeline
+        -scheduleViews : JTabbedPane
+        -summary : DaySummaryPanel
+        -views : JPanel
+        -dateLabel : JLabel
         -statusLabel : JLabel
         -scheduleSaved : boolean = false
         +SchedulerGUI(database : TreatmentDatabase) throws IllegalArgumentException
         -createContent() JPanel
-        -createControls() JPanel
+        -createHeader() JPanel
+        -createWelcome()$ JPanel
+        -createResults() JPanel
+        -createFooter() JPanel
+        -showSchedule(schedule : Schedule, text : String, date : LocalDate) void
+        -showResults(details : String, tab : int) void
         -generateSchedule() void
         -buildScheduleFromDatabase() Schedule throws SQLException, ScheduleImpossibleException
         -saveSchedule(text : String, file : Path) void
@@ -423,6 +479,8 @@ classDiagram
     CareTask <|-- CleaningTask
     Exception <|-- ScheduleImpossibleException
     JFrame <|-- SchedulerGUI
+    JPanel <|-- ScheduleTimeline
+    JPanel <|-- DaySummaryPanel
     JDialog <|-- TreatmentEditorDialog
     AbstractTableModel <|-- TreatmentTableModel
 
@@ -453,6 +511,7 @@ classDiagram
     CareTaskFactory ..> CareTask : creates
     TreatmentDatabase ..> Treatment : loads and updates
     ScheduleFormatter ..> Schedule : formats
+    ScheduleTimeline --> "0..1" Schedule : schedule
 
     EWRScheduler ..> SchedulerGUI : starts
     EWRScheduler ..> TreatmentDatabase : creates
@@ -460,6 +519,14 @@ classDiagram
     SchedulerGUI ..> Scheduler : uses
     SchedulerGUI ..> CareTaskFactory : uses
     SchedulerGUI ..> ScheduleFormatter : uses
+    SchedulerGUI *-- "1" ScheduleTimeline : timeline
+    SchedulerGUI *-- "1" DaySummaryPanel : summary
+    DaySummaryPanel ..> Schedule : summarises
+    EWRScheduler ..> Theme : installs
+    SchedulerGUI ..> Theme : uses
+    TreatmentEditorDialog ..> Theme : uses
+    ScheduleTimeline ..> Theme : uses
+    DaySummaryPanel ..> Theme : uses
     SchedulerGUI ..> ScheduleWriter : uses
     SchedulerGUI ..> TreatmentEditorDialog : opens
     TreatmentEditorDialog "1" *-- "1" TreatmentTableModel : model

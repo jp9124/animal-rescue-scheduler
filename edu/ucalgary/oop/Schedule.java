@@ -91,4 +91,23 @@ public class Schedule {
         }
         return total;
     }
+
+    /** @return the total minutes still free across the day, counting the backup volunteer's hours */
+    public int getTotalAvailableMinutes() {
+        int total = 0;
+        for (HourSlot slot : slots) {
+            total += slot.getAvailableMinutes();
+        }
+        return total;
+    }
+
+    /** @return how many hours have no free time left */
+    public int countFullHours() {
+        return (int) slots.stream().filter(slot -> slot.getAvailableMinutes() == 0).count();
+    }
+
+    /** @return how many hours have nothing scheduled */
+    public int countEmptyHours() {
+        return (int) slots.stream().filter(HourSlot::isEmpty).count();
+    }
 }
