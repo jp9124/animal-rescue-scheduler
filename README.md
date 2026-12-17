@@ -119,4 +119,4 @@ starting at `StartHour`, in which the task may be done. A task whose description
 
 ## Authors
 
-Claude (Opus 5.5), one-shot solution.
+Jung Park, using Claude (Opus 5.5).
