@@ -30,18 +30,17 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 
 /**
  * Main window of the EWR volunteer scheduler. From here the volunteer
- * scheduler generates tomorrow's schedule, which is shown on screen and saved
- * to a text file; confirms that the backup volunteer has been called for each
- * hour that needs one; and, when no schedule is possible, changes treatment
- * start hours on the advice of the staff vet before trying again.
+ * scheduler generates tomorrow's schedule, which is shown as a timeline and
+ * saved to a text file; confirms that the backup volunteer has been called for
+ * each hour that needs one; and, when no schedule is possible, changes
+ * treatment start hours on the advice of the staff vet before trying again.
  *
  * @author Jung Park, assisted with Claude Opus 5.5
- * @version 1.0
+ * @version 1.2
  * @since 1.0
  */
 public class SchedulerGUI extends JFrame {
@@ -60,21 +59,19 @@ public class SchedulerGUI extends JFrame {
             + "automatically.</p></div></html>";
     private static final String WELCOME_CARD = "welcome";
     private static final String RESULTS_CARD = "results";
+    private static final String CONFLICT_CARD = "conflict";
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.CANADA);
-    private static final String EMPTY_SCHEDULE_TEXT = "No schedule has been generated yet.";
-    private static final int TIMELINE_TAB = 0;
-    private static final int DETAILS_TAB = 1;
 
     private final transient TreatmentDatabase database;
-    private final JTextArea scheduleArea = new JTextArea(EMPTY_SCHEDULE_TEXT, 30, 110);
     private final ScheduleTimeline timeline = new ScheduleTimeline();
-    private final JTabbedPane scheduleViews = new JTabbedPane();
     private final DaySummaryPanel summary = new DaySummaryPanel();
+    private final JTextArea conflictArea = new JTextArea(18, 80);
     private final JPanel views = new JPanel(new CardLayout());
     private final JLabel dateLabel = Theme.createLabel("Planning for "
             + LocalDate.now().plusDays(1).format(DATE_FORMAT), Font.PLAIN, 1f, Theme.SECONDARY_INK);
     private final JLabel statusLabel = Theme.createLabel("Ready.", Font.PLAIN, 0f, Theme.SECONDARY_INK);
+    private Set<Integer> lastConflictIds = Collections.emptySet();
     private boolean scheduleSaved;
 
     /**
@@ -102,7 +99,7 @@ public class SchedulerGUI extends JFrame {
     }
 
     /**
-     * Lays out the header, the welcome or results view, and the footer.
+     * Lays out the header, the welcome/timeline/conflict view, and the footer.
      */
     private JPanel createContent() {
         JPanel content = new JPanel(new BorderLayout(0, 14));
@@ -112,6 +109,7 @@ public class SchedulerGUI extends JFrame {
         views.setOpaque(false);
         views.add(createWelcome(), WELCOME_CARD);
         views.add(createResults(), RESULTS_CARD);
+        views.add(createConflictView(), CONFLICT_CARD);
         content.add(views, BorderLayout.CENTER);
         content.add(createFooter(), BorderLayout.SOUTH);
         return content;
@@ -143,34 +141,24 @@ public class SchedulerGUI extends JFrame {
         JPanel steps = new JPanel(new BorderLayout(0, 16));
         steps.setOpaque(false);
         steps.add(Theme.createLabel("How it works", Font.BOLD, 5f, Theme.INK), BorderLayout.NORTH);
-        steps.add(new JLabel(INSTRUCTIONS), BorderLayout.CENTER);
-        JPanel welcome = new JPanel(new GridBagLayout());
-        welcome.setBackground(Theme.SURFACE);
-        welcome.setBorder(Theme.cardBorder(20, 20));
+        JLabel instructions = new JLabel(INSTRUCTIONS);
+        instructions.setForeground(Theme.INK);
+        steps.add(instructions, BorderLayout.CENTER);
+        JPanel welcome = Theme.createCard(new GridBagLayout(), 24, 24);
         welcome.add(steps);
         return welcome;
     }
 
     /**
-     * Creates the summary tiles and the two views of the schedule.
+     * Creates the summary tiles and the timeline card.
      */
     private JPanel createResults() {
-        scheduleArea.setEditable(false);
-        scheduleArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        scheduleArea.setBackground(Theme.SURFACE);
-        scheduleArea.setMargin(new Insets(10, 12, 10, 12));
         JScrollPane timelineScroller = new JScrollPane(timeline);
         timelineScroller.getVerticalScrollBar().setUnitIncrement(24);
         timelineScroller.setBorder(BorderFactory.createEmptyBorder());
-        JScrollPane detailsScroller = new JScrollPane(scheduleArea);
-        detailsScroller.setBorder(BorderFactory.createEmptyBorder());
-        scheduleViews.setBackground(Theme.SURFACE);
-        scheduleViews.addTab("Timeline", timelineScroller);
-        scheduleViews.addTab("Details", detailsScroller);
-        JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(Theme.SURFACE);
-        card.setBorder(Theme.cardBorder(2, 6));
-        card.add(scheduleViews, BorderLayout.CENTER);
+        timelineScroller.getViewport().setBackground(Theme.SURFACE);
+        JPanel card = Theme.createCard(new BorderLayout(), 10, 10);
+        card.add(timelineScroller, BorderLayout.CENTER);
         JPanel results = new JPanel(new BorderLayout(0, 12));
         results.setOpaque(false);
         results.add(summary, BorderLayout.NORTH);
@@ -179,12 +167,43 @@ public class SchedulerGUI extends JFrame {
     }
 
     /**
+     * Creates the panel shown when no valid schedule can be built.
+     */
+    private JPanel createConflictView() {
+        conflictArea.setEditable(false);
+        conflictArea.setLineWrap(true);
+        conflictArea.setWrapStyleWord(true);
+        conflictArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+        conflictArea.setBackground(Theme.SURFACE);
+        conflictArea.setForeground(Theme.INK);
+        conflictArea.setMargin(new Insets(8, 2, 8, 2));
+        JScrollPane scroller = new JScrollPane(conflictArea);
+        scroller.setBorder(BorderFactory.createEmptyBorder());
+        scroller.getViewport().setBackground(Theme.SURFACE);
+
+        JPanel actions = new JPanel(new BorderLayout());
+        actions.setOpaque(false);
+        actions.add(Theme.createButton("Edit Treatment Start Hours", true,
+                () -> editTreatments(lastConflictIds)), BorderLayout.WEST);
+
+        JPanel card = Theme.createCard(new BorderLayout(0, 12), 20, 22);
+        card.add(Theme.createLabel("Schedule could not be completed", Font.BOLD, 5f, Theme.conflictForeground()),
+                BorderLayout.NORTH);
+        card.add(scroller, BorderLayout.CENTER);
+        card.add(actions, BorderLayout.SOUTH);
+        return card;
+    }
+
+    /**
      * Creates the status line and the less important buttons.
      */
     private JPanel createFooter() {
         JComponent buttons = Theme.createButtonRow(
-                Theme.createButton("Help", false, () -> JOptionPane.showMessageDialog(this,
-                        new JLabel(INSTRUCTIONS), "How it works", JOptionPane.PLAIN_MESSAGE)),
+                Theme.createButton("Help", false, () -> {
+                    JLabel help = new JLabel(INSTRUCTIONS);
+                    help.setForeground(Theme.INK);
+                    JOptionPane.showMessageDialog(this, help, "How it works", JOptionPane.PLAIN_MESSAGE);
+                }),
                 Theme.createButton("Exit", false, this::requestExit));
         JPanel footer = new JPanel(new BorderLayout(12, 0));
         footer.setOpaque(false);
@@ -196,21 +215,10 @@ public class SchedulerGUI extends JFrame {
     /**
      * Shows a new schedule in place of the welcome text or an earlier result.
      */
-    private void showSchedule(Schedule schedule, String text, LocalDate date) {
+    private void showSchedule(Schedule schedule, LocalDate date) {
         dateLabel.setText(date.format(DATE_FORMAT));
         summary.showSchedule(schedule);
-        summary.setVisible(true);
         timeline.setSchedule(schedule);
-        showResults(text, TIMELINE_TAB);
-    }
-
-    /**
-     * Switches to the results, with the given text in the details tab.
-     */
-    private void showResults(String details, int tab) {
-        scheduleArea.setText(details);
-        scheduleArea.setCaretPosition(0);
-        scheduleViews.setSelectedIndex(tab);
         ((CardLayout) views.getLayout()).show(views, RESULTS_CARD);
     }
 
@@ -224,7 +232,7 @@ public class SchedulerGUI extends JFrame {
         try {
             Schedule schedule = buildScheduleFromDatabase();
             String text = new ScheduleFormatter().format(schedule, date);
-            showSchedule(schedule, text, date);
+            showSchedule(schedule, date);
             saveSchedule(text, Path.of(ScheduleWriter.defaultFileName(date)));
             confirmBackupVolunteers(schedule.getHoursRequiringBackup());
         } catch (SQLException e) {
@@ -325,15 +333,17 @@ public class SchedulerGUI extends JFrame {
      * Shows why no schedule was possible and offers to edit the treatments involved.
      */
     private void reportImpossibleSchedule(ScheduleImpossibleException e) {
-        summary.setVisible(false);
         timeline.setSchedule(null);
-        showResults("No schedule could be created.\n\n" + e.getMessage(), DETAILS_TAB);
+        lastConflictIds = treatmentIdsOf(e.getMovableTreatments());
+        conflictArea.setText("No schedule could be created.\n\n" + e.getMessage());
+        conflictArea.setCaretPosition(0);
+        ((CardLayout) views.getLayout()).show(views, CONFLICT_CARD);
         setStatus("No schedule was created. Speak with the staff vet, then edit the treatment start hours.");
         Object[] options = {"Edit treatment start hours", "Close"};
         int choice = JOptionPane.showOptionDialog(this, e.getMessage(), "Schedule could not be completed",
                 JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE, null, options, options[0]);
         if (choice == 0) {
-            editTreatments(treatmentIdsOf(e.getMovableTreatments()));
+            editTreatments(lastConflictIds);
         }
     }
 

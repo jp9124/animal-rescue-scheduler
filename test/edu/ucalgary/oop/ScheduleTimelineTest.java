@@ -88,13 +88,73 @@ public class ScheduleTimelineTest {
         assertTrue("The second block should start after the first", second.x >= first.x + first.width);
     }
 
-    /** When the backup volunteer is needed the axis doubles, so blocks are at most half as wide. */
+    /** Backup hours stay on the 0-60 min scale and expand into two parallel lanes (Main + Backup). */
     @Test
-    public void testBackupDoublesAxis() {
-        int before = timeline.blockBounds(9, 0).width;
+    public void testBackupUsesDualVolunteerLanes() {
+        int normalWidth = timeline.blockBounds(9, 0).width;
         schedule.getSlot(9).requireBackup();
-        double ratio = (double) timeline.blockBounds(9, 0).width / before;
-        assertTrue("Blocks should be about half as wide, less room for the note", ratio > 0.4 && ratio <= 0.5);
+        add(9, "Spin", 30);
+        timeline.setSchedule(schedule);
+
+        Rectangle mainBlock = timeline.blockBounds(9, 0);
+        Rectangle backupBlock = timeline.blockBounds(9, 2);
+        double ratio = (double) mainBlock.width / normalWidth;
+        assertTrue("Main-lane blocks should remain near full 60-minute scale", ratio > 0.85 && ratio <= 1.0);
+        assertTrue("Overflow task should be placed on the Backup lane below the Main lane",
+                backupBlock.y > mainBlock.y + mainBlock.height);
+        assertEquals("Backup lane should start at minute 0", mainBlock.x, backupBlock.x);
+    }
+
+    /** Subset-sum packing keeps whole tasks intact even when greedy order would overflow Backup. */
+    @Test
+    public void testBackupPacksWholeTasksWithoutSplitting() {
+        Schedule custom = new Schedule();
+        custom.getSlot(13).requireBackup();
+        custom.addPlacements(List.of(
+                new Placement(13, TestData.medical("A", 25, 13, 1).createEntry()),
+                new Placement(13, TestData.medical("B", 25, 13, 1).createEntry()),
+                new Placement(13, TestData.medical("C", 35, 13, 1).createEntry()),
+                new Placement(13, TestData.medical("D", 35, 13, 1).createEntry())));
+        List<ScheduleTimeline.BlockSpan> spans = ScheduleTimeline.layoutSlot(custom.getSlot(13));
+        assertEquals("Each of the 4 tasks should stay intact without splitting", 4, spans.size());
+        for (ScheduleTimeline.BlockSpan span : spans) {
+            assertTrue("Every span must stay within 0-60 min",
+                    span.startMinute + span.minutes <= HourSlot.MINUTES_PER_VOLUNTEER);
+        }
+    }
+
+    /** When no whole-task 2-bin split exists (e.g. 40+40+40), spans wrap cleanly within 0-60 min. */
+    @Test
+    public void testBackupWrapsUnpartitionableEntriesWithinSixtyMinutes() {
+        Schedule custom = new Schedule();
+        custom.getSlot(14).requireBackup();
+        custom.addPlacements(List.of(
+                new Placement(14, TestData.medical("A", 40, 14, 1).createEntry()),
+                new Placement(14, TestData.medical("B", 40, 14, 1).createEntry()),
+                new Placement(14, TestData.medical("C", 40, 14, 1).createEntry())));
+        List<ScheduleTimeline.BlockSpan> spans = ScheduleTimeline.layoutSlot(custom.getSlot(14));
+        int totalMinutes = 0;
+        for (ScheduleTimeline.BlockSpan span : spans) {
+            assertTrue("Wrapped span must fit inside 0-60 min",
+                    span.startMinute + span.minutes <= HourSlot.MINUTES_PER_VOLUNTEER);
+            totalMinutes += span.minutes;
+        }
+        assertEquals("All 120 minutes should still be rendered", 120, totalMinutes);
+    }
+
+    /** Tooltips on a backup hour identify whether the block is on the Main or Backup volunteer lane. */
+    @Test
+    public void testBackupTooltipIdentifiesLane() {
+        schedule.getSlot(9).requireBackup();
+        add(9, "Spin", 30);
+        timeline.setSchedule(schedule);
+
+        Rectangle mainBlock = timeline.blockBounds(9, 0);
+        Rectangle backupBlock = timeline.blockBounds(9, 2);
+        assertTrue("Main block tooltip should mention Main volunteer",
+                tooltipAt(mainBlock.x + 2, mainBlock.y + 2).contains("Main volunteer"));
+        assertTrue("Backup block tooltip should mention Backup volunteer",
+                tooltipAt(backupBlock.x + 2, backupBlock.y + 2).contains("Backup volunteer"));
     }
 
     /** Pointing at a block names it, and names from the database are escaped. */

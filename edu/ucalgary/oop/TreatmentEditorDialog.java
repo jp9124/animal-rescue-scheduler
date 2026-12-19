@@ -28,20 +28,14 @@ import javax.swing.table.DefaultTableCellRenderer;
  * the changes are confirmed before they are returned.
  *
  * @author Jung Park, assisted with Claude Opus 5.5
- * @version 1.0
+ * @version 1.1
  * @since 1.0
  */
 public class TreatmentEditorDialog extends JDialog {
     private static final long serialVersionUID = 1L;
 
-    private static final Color CONFLICT_COLOUR = new Color(255, 222, 222);
-    private static final Color CHANGED_COLOUR = new Color(222, 245, 222);
     /** Starting widths of the columns, in the order of {@link TreatmentTableModel}. */
     private static final int[] COLUMN_WIDTHS = {210, 95, 190, 80, 150, 110};
-    private static final String INSTRUCTIONS = "<html>Only change a start hour on the advice of the staff vet. Click a value in the "
-            + "<i>Start hour</i> column and choose the new hour from the list.<br>"
-            + "Rows in <span style='background-color:#ffdede'>red</span> are involved in the scheduling problem; "
-            + "rows in <span style='background-color:#def5de'>green</span> have been changed but not yet saved.</html>";
 
     private final TreatmentTableModel model;
     private final JTable table;
@@ -78,16 +72,20 @@ public class TreatmentEditorDialog extends JDialog {
      */
     private JTable createTable() {
         JTable created = new JTable(model);
-        created.setRowHeight(30);
+        created.setRowHeight(32);
         created.setShowVerticalLines(false);
         created.setShowHorizontalLines(true);
-        created.setGridColor(Theme.LINE);
+        created.setGridColor(Theme.line());
+        created.setBackground(Theme.surface());
+        created.setForeground(Theme.ink());
         created.setFillsViewportHeight(true);
         created.getColumnModel().getColumn(TreatmentTableModel.START_HOUR_COLUMN)
                 .setCellEditor(new DefaultCellEditor(new JComboBox<>(Hours.allLabels())));
         created.setDefaultRenderer(Object.class, new HighlightingRenderer());
         created.setDefaultRenderer(Integer.class, new HighlightingRenderer());
         created.getTableHeader().setReorderingAllowed(false);
+        created.getTableHeader().setBackground(Theme.surfaceAlt());
+        created.getTableHeader().setForeground(Theme.secondaryInk());
         if (created.getTableHeader().getDefaultRenderer() instanceof JLabel) {
             ((JLabel) created.getTableHeader().getDefaultRenderer()).setHorizontalAlignment(JLabel.LEADING);
         }
@@ -103,19 +101,37 @@ public class TreatmentEditorDialog extends JDialog {
     private JPanel createContent() {
         JPanel heading = new JPanel(new BorderLayout(0, 8));
         heading.setOpaque(false);
-        heading.add(Theme.createLabel("Change treatment start hours", Font.BOLD, 5f, Theme.INK),
+        heading.add(Theme.createLabel("Change treatment start hours", Font.BOLD, 5f, Theme.ink()),
                 BorderLayout.NORTH);
-        heading.add(new JLabel(INSTRUCTIONS), BorderLayout.CENTER);
+        JLabel instructions = new JLabel(buildInstructionsHtml());
+        instructions.setForeground(Theme.secondaryInk());
+        heading.add(instructions, BorderLayout.CENTER);
         JPanel content = new JPanel(new BorderLayout(0, 14));
         content.setBackground(Theme.PAGE);
         content.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
         content.add(heading, BorderLayout.NORTH);
         JScrollPane scroll = new JScrollPane(table);
         scroll.setPreferredSize(new Dimension(860, 460));
-        scroll.setBorder(BorderFactory.createLineBorder(Theme.LINE));
-        content.add(scroll, BorderLayout.CENTER);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Theme.surface());
+        JPanel tableCard = Theme.createCard(new BorderLayout(), 2, 2);
+        tableCard.add(scroll, BorderLayout.CENTER);
+        content.add(tableCard, BorderLayout.CENTER);
         content.add(createButtons(), BorderLayout.SOUTH);
         return content;
+    }
+
+    private static String buildInstructionsHtml() {
+        String conflictBg = Theme.toHex(Theme.conflictBackground());
+        String conflictFg = Theme.toHex(Theme.conflictForeground());
+        String changedBg = Theme.toHex(Theme.changedBackground());
+        String changedFg = Theme.toHex(Theme.changedForeground());
+        return "<html>Only change a start hour on the advice of the staff vet. Click a value in the "
+                + "<i>Start hour</i> column and choose the new hour from the list.<br>"
+                + "Rows in <span style='background-color:" + conflictBg + ";color:" + conflictFg
+                + ";padding:1px 4px'>conflict tint</span> are involved in the scheduling problem; "
+                + "rows in <span style='background-color:" + changedBg + ";color:" + changedFg
+                + ";padding:1px 4px'>changed tint</span> have been changed but not yet saved.</html>";
     }
 
     /**
@@ -166,15 +182,23 @@ public class TreatmentEditorDialog extends JDialog {
             setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
             if (!isSelected) {
                 cell.setBackground(chooseRowColour(row));
+                cell.setForeground(chooseTextColour(row));
             }
             return cell;
         }
 
         private Color chooseRowColour(int row) {
             if (model.isChanged(row)) {
-                return CHANGED_COLOUR;
+                return Theme.changedBackground();
             }
-            return model.isHighlighted(row) ? CONFLICT_COLOUR : Theme.SURFACE;
+            return model.isHighlighted(row) ? Theme.conflictBackground() : Theme.surface();
+        }
+
+        private Color chooseTextColour(int row) {
+            if (model.isChanged(row)) {
+                return Theme.changedForeground();
+            }
+            return model.isHighlighted(row) ? Theme.conflictForeground() : Theme.ink();
         }
     }
 }

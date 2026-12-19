@@ -6,11 +6,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 /**
- * A row of tiles giving the headline numbers for a day: time spent working,
- * time free, and how many hours are full, empty or need the backup volunteer.
+ * A row of accented tiles giving the headline numbers for a day: time spent
+ * working, time free, and how many hours are full, empty or need the backup
+ * volunteer.
  *
  * @author Jung Park, assisted with Claude Opus 5.5
- * @version 1.0
+ * @version 1.1
  * @since 1.0
  */
 public class DaySummaryPanel extends JPanel {
@@ -28,11 +29,11 @@ public class DaySummaryPanel extends JPanel {
     public DaySummaryPanel() {
         super(new GridLayout(1, 0, 10, 0));
         setOpaque(false);
-        addTile("Work scheduled", work);
-        addTile("Free time", free);
-        addTile("Full hours", full);
-        addTile("Empty hours", empty);
-        addTile("Backup hours", backup);
+        addTile("Work scheduled", work, 0);
+        addTile("Free time", free, 1);
+        addTile("Full hours", full, 2);
+        addTile("Empty hours", empty, 3);
+        addTile("Backup hours", backup, 4);
     }
 
     /**
@@ -53,14 +54,12 @@ public class DaySummaryPanel extends JPanel {
     }
 
     private static JLabel createValueLabel() {
-        return Theme.createLabel(" ", Font.BOLD, 7f, Theme.INK);
+        return Theme.createLabel(" ", Font.BOLD, 7f, Theme.ink());
     }
 
-    private void addTile(String name, JLabel value) {
-        JPanel tile = new JPanel(new GridLayout(0, 1, 0, 0));
-        tile.setBackground(Theme.SURFACE);
-        tile.setBorder(Theme.cardBorder(8, 14));
-        tile.add(Theme.createLabel(name, Font.PLAIN, 0f, Theme.SECONDARY_INK));
+    private void addTile(String name, JLabel value, int accentIndex) {
+        JPanel tile = Theme.createAccentCard(new GridLayout(0, 1, 0, 2), 9, 14, accentIndex);
+        tile.add(Theme.createLabel(name, Font.PLAIN, 0f, Theme.secondaryInk()));
         tile.add(value);
         add(tile);
     }
